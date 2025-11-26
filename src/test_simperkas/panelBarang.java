@@ -1,0 +1,447 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
+ */
+package test_simperkas;
+
+import kelas.koneksi;
+import kelas.Perkakas;
+import java.sql.*;
+import javax.swing.*;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import javax.swing.table.DefaultTableModel;
+import static kelas.koneksi.connect;
+
+/**
+ *
+ * @author Nabila
+ */
+public class panelBarang extends javax.swing.JPanel {
+
+    /**
+     * Creates new form panelBarang
+     */
+    DefaultTableModel modelTransaksi;
+
+    public panelBarang() {
+        initComponents();
+
+        loadData();
+
+    }
+
+    private void loadData() {
+        DefaultTableModel model = new DefaultTableModel();
+        model.addColumn("ID Perkakas");
+        model.addColumn("Nama Perkakas");
+        model.addColumn("Jumlah");
+        model.addColumn("Status");
+        try {
+    Perkakas pks = new Perkakas();
+    ResultSet result = pks.tampilBarang();
+
+    while (result.next()) {
+         String status = result.getString("status"); // langsung ambil string
+
+        model.addRow(new Object[]{
+            result.getString("id_barang"),
+            result.getString("nama_barang"),
+            result.getInt("jumlah"),
+            status
+        });
+    }
+    tableDaftarPerkakas.setModel(model);
+
+} catch (Exception e) {
+            System.out.println("Error" + e.getMessage());
+}
+
+    }
+
+    private String buatIdBarang() {
+        String newId = "PM001";
+
+        try (Connection conn = koneksi.connect()) {
+
+            String sql = "SELECT id_barang FROM barang ORDER BY id_barang ASC";
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+
+            int expected = 1;
+
+            while (rs.next()) {
+                String id = rs.getString("id_barang");
+                int num = Integer.parseInt(id.substring(2));
+
+                if (num != expected) {
+                    break;
+                }
+
+                expected++;
+            }
+
+            newId = String.format("PM%03d", expected);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return newId;
+    }
+
+    private void cariData() {
+        String keyword = tNamaPerkakas.getText().trim();
+
+        if (keyword.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Masukkan nama perkakas yang dicari!");
+            return;
+        }
+
+        modelTransaksi.setRowCount(0);
+
+        try (Connection conn = connect(); PreparedStatement pst = conn.prepareStatement("SELECT id_barang, nama_barang, jumlah, status FROM barang WHERE nama_barang LIKE ?")) {
+
+            pst.setString(1, "%" + keyword + "%");
+
+            try (ResultSet rs = pst.executeQuery()) {
+                boolean ada = false;
+
+                while (rs.next()) {
+                    ada = true;
+                    modelTransaksi.addRow(new Object[]{
+                        rs.getString("id_barang"),
+                        rs.getString("nama_barang"),
+                        rs.getInt("jumlah"),
+                        rs.getString("status")
+                    });
+                }
+
+                if (!ada) {
+                    JOptionPane.showMessageDialog(this, "Data tidak ditemukan!");
+                    loadData();
+                }
+            }
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Error cari: " + e.getMessage());
+        }
+    }
+
+    private void cariData(String keyword) {
+
+        modelTransaksi.setRowCount(0);
+
+        try (Connection conn = connect(); PreparedStatement pst = conn.prepareStatement(
+                "SELECT id_barang, nama_barang, jumlah, status FROM barang WHERE nama_barang LIKE ?")) {
+
+            pst.setString(1, "%" + keyword + "%");
+
+            try (ResultSet rs = pst.executeQuery()) {
+                boolean ketemu = false;
+
+                while (rs.next()) {
+                    ketemu = true;
+                    modelTransaksi.addRow(new Object[]{
+                        rs.getString("id_barang"),
+                        rs.getString("nama_barang"),
+                        rs.getInt("jumlah"),
+                        rs.getString("status")
+                    });
+                }
+
+                if (!ketemu) {
+                    JOptionPane.showMessageDialog(this, "Data tidak ditemukan!");
+                    loadData();
+                }
+
+            }
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Error saat mencari: " + e.getMessage());
+        }
+    }
+    void reset(){
+    tNamaPerkakas.setText(null);
+        tJumlah.setText((null));
+    }
+    
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        pDaftarBarang = new javax.swing.JPanel();
+        lPerkakas = new javax.swing.JLabel();
+        lNamaPerkakas = new javax.swing.JLabel();
+        tNamaPerkakas = new javax.swing.JTextField();
+        JScrollPane = new javax.swing.JScrollPane();
+        tableDaftarPerkakas = new javax.swing.JTable();
+        bTambah = new javax.swing.JButton();
+        bUbah = new javax.swing.JButton();
+        bHapus = new javax.swing.JButton();
+        bReset = new javax.swing.JButton();
+        bCari = new javax.swing.JButton();
+        tJumlah = new javax.swing.JTextField();
+        lNamaPerkakas1 = new javax.swing.JLabel();
+
+        pDaftarBarang.setBackground(new java.awt.Color(0, 153, 204));
+
+        lPerkakas.setFont(new java.awt.Font("Segoe UI Black", 3, 14)); // NOI18N
+        lPerkakas.setForeground(new java.awt.Color(255, 255, 255));
+        lPerkakas.setText("Daftar Perkakas");
+
+        javax.swing.GroupLayout pDaftarBarangLayout = new javax.swing.GroupLayout(pDaftarBarang);
+        pDaftarBarang.setLayout(pDaftarBarangLayout);
+        pDaftarBarangLayout.setHorizontalGroup(
+            pDaftarBarangLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pDaftarBarangLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lPerkakas)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        pDaftarBarangLayout.setVerticalGroup(
+            pDaftarBarangLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pDaftarBarangLayout.createSequentialGroup()
+                .addGap(14, 14, 14)
+                .addComponent(lPerkakas)
+                .addContainerGap(16, Short.MAX_VALUE))
+        );
+
+        lNamaPerkakas.setFont(new java.awt.Font("Segoe UI Black", 1, 12)); // NOI18N
+        lNamaPerkakas.setText("Nama Perkakas      :");
+
+        tNamaPerkakas.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                tNamaPerkakasActionPerformed(evt);
+            }
+        });
+
+        tableDaftarPerkakas.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        tableDaftarPerkakas.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tableDaftarPerkakasMouseClicked(evt);
+            }
+        });
+        JScrollPane.setViewportView(tableDaftarPerkakas);
+
+        bTambah.setBackground(new java.awt.Color(0, 153, 0));
+        bTambah.setFont(new java.awt.Font("Segoe UI Black", 1, 12)); // NOI18N
+        bTambah.setForeground(new java.awt.Color(255, 255, 255));
+        bTambah.setText("Tambah");
+        bTambah.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        bTambah.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                bTambahActionPerformed(evt);
+            }
+        });
+
+        bUbah.setBackground(new java.awt.Color(0, 153, 255));
+        bUbah.setFont(new java.awt.Font("Segoe UI Black", 1, 12)); // NOI18N
+        bUbah.setForeground(new java.awt.Color(255, 255, 255));
+        bUbah.setText("Ubah");
+        bUbah.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        bUbah.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                bUbahActionPerformed(evt);
+            }
+        });
+
+        bHapus.setBackground(new java.awt.Color(255, 102, 0));
+        bHapus.setFont(new java.awt.Font("Segoe UI Black", 1, 12)); // NOI18N
+        bHapus.setForeground(new java.awt.Color(255, 255, 255));
+        bHapus.setText("Hapus");
+        bHapus.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        bHapus.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                bHapusActionPerformed(evt);
+            }
+        });
+
+        bReset.setBackground(new java.awt.Color(255, 0, 0));
+        bReset.setFont(new java.awt.Font("Segoe UI Black", 1, 12)); // NOI18N
+        bReset.setForeground(new java.awt.Color(255, 255, 255));
+        bReset.setText("Reset");
+        bReset.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        bReset.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                bResetActionPerformed(evt);
+            }
+        });
+
+        bCari.setBackground(new java.awt.Color(153, 153, 0));
+        bCari.setFont(new java.awt.Font("Segoe UI Black", 1, 12)); // NOI18N
+        bCari.setForeground(new java.awt.Color(255, 255, 255));
+        bCari.setText("Cari");
+        bCari.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        bCari.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                bCariActionPerformed(evt);
+            }
+        });
+
+        tJumlah.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                tJumlahActionPerformed(evt);
+            }
+        });
+
+        lNamaPerkakas1.setFont(new java.awt.Font("Segoe UI Black", 1, 12)); // NOI18N
+        lNamaPerkakas1.setText("Jumlah                      :");
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
+        this.setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(pDaftarBarang, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(19, 19, 19)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(bCari, javax.swing.GroupLayout.PREFERRED_SIZE, 93, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(bHapus, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lNamaPerkakas)
+                            .addComponent(lNamaPerkakas1))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(tJumlah, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                .addGroup(layout.createSequentialGroup()
+                                    .addComponent(bTambah, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                    .addComponent(bUbah, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(bReset, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addComponent(tNamaPerkakas, javax.swing.GroupLayout.PREFERRED_SIZE, 431, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(JScrollPane, javax.swing.GroupLayout.PREFERRED_SIZE, 570, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(30, 30, 30))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(pDaftarBarang, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lNamaPerkakas)
+                    .addComponent(tNamaPerkakas, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lNamaPerkakas1)
+                    .addComponent(tJumlah, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(bTambah)
+                    .addComponent(bUbah)
+                    .addComponent(bReset, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(15, 15, 15)
+                .addComponent(JScrollPane, javax.swing.GroupLayout.PREFERRED_SIZE, 361, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(bHapus, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(bCari, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(30, 30, 30))
+        );
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void tNamaPerkakasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tNamaPerkakasActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tNamaPerkakasActionPerformed
+
+    private void bCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bCariActionPerformed
+        String keyword = JOptionPane.showInputDialog(this, "Masukkan Nama Perkakas:");
+
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            cariData(keyword.trim());
+        } else {
+            JOptionPane.showMessageDialog(this, "Masukkan kata kunci pencarian terlebih dahulu!");
+        }
+    }//GEN-LAST:event_bCariActionPerformed
+
+    private void bResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bResetActionPerformed
+        reset();
+    }//GEN-LAST:event_bResetActionPerformed
+
+    private void bHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bHapusActionPerformed
+Perkakas pks = new Perkakas();
+        pks.setNama(tNamaPerkakas.getText());
+        pks.Hapus();
+        reset();
+        loadData();
+    }//GEN-LAST:event_bHapusActionPerformed
+
+    private void tableDaftarPerkakasMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tableDaftarPerkakasMouseClicked
+         int row = tableDaftarPerkakas.getSelectedRow();
+    
+    // kolom 1 = Nama Barang
+    String nama_barang = tableDaftarPerkakas.getValueAt(row, 1).toString();
+    
+    // kolom 2 = Jumlah
+    int jumlah = Integer.parseInt(tableDaftarPerkakas.getValueAt(row, 2).toString());
+    
+    tNamaPerkakas.setText(nama_barang);
+    tJumlah.setText(String.valueOf(jumlah));
+
+        
+        
+    }//GEN-LAST:event_tableDaftarPerkakasMouseClicked
+
+    private void tJumlahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tJumlahActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tJumlahActionPerformed
+
+    private void bTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bTambahActionPerformed
+        Perkakas pks = new Perkakas();
+        pks.setNama(tNamaPerkakas.getText());
+        pks.setJumlah(Integer.parseInt(tJumlah.getText()));
+        pks.tambahBarang();
+        reset();
+        loadData();
+    }//GEN-LAST:event_bTambahActionPerformed
+
+    private void bUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bUbahActionPerformed
+        Perkakas pks = new Perkakas();
+                pks.setNama(tNamaPerkakas.getText());
+        pks.setJumlah(Integer.parseInt(tJumlah.getText()));
+        pks.ubahBarang();
+        reset();
+        loadData();
+    }//GEN-LAST:event_bUbahActionPerformed
+
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JScrollPane JScrollPane;
+    private javax.swing.JButton bCari;
+    private javax.swing.JButton bHapus;
+    private javax.swing.JButton bReset;
+    private javax.swing.JButton bTambah;
+    private javax.swing.JButton bUbah;
+    private javax.swing.JLabel lNamaPerkakas;
+    private javax.swing.JLabel lNamaPerkakas1;
+    private javax.swing.JLabel lPerkakas;
+    private javax.swing.JPanel pDaftarBarang;
+    private javax.swing.JTextField tJumlah;
+    private javax.swing.JTextField tNamaPerkakas;
+    private javax.swing.JTable tableDaftarPerkakas;
+    // End of variables declaration//GEN-END:variables
+}
